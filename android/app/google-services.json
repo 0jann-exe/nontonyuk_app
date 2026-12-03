@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "881065779428",
+    "project_id": "nontonyuk-app-415ae",
+    "storage_bucket": "nontonyuk-app-415ae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:881065779428:android:4f8dd173a7d635bb53ccf1",
+        "android_client_info": {
+          "package_name": "com.example.nontonyuk_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBi8lnlNCoedUOEQ9ro5mgt38J--Sf4uNk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
