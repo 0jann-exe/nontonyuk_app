@@ -29,7 +29,7 @@ class AuthService extends GetxService {
     try {
       final credential = await _auth
           .signInWithEmailAndPassword(email: email.trim(), password: password)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       currentUser.value = credential.user;
       return true;
     } on FirebaseAuthException catch (e) {
@@ -45,7 +45,7 @@ class AuthService extends GetxService {
     } on TimeoutException {
       Get.snackbar(
         'Gagal Masuk',
-        'Login memerlukan waktu terlalu lama. Periksa koneksi internet lalu coba lagi.',
+        'Login melewati batas waktu 10 detik. Periksa koneksi internet dan pengaturan Firebase Authentication.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade900,
         colorText: Colors.white,

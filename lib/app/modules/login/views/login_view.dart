@@ -13,6 +13,7 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   late final LoginController controller;
+  bool isSubmitting = false;
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -21,6 +22,20 @@ class _LoginViewState extends State<LoginView> {
   void initState() {
     super.initState();
     controller = Get.find<LoginController>();
+  }
+
+  Future<void> _submitLogin() async {
+    if (isSubmitting || !(formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => isSubmitting = true);
+    try {
+      await controller.submitLogin(
+        emailController.text,
+        passwordController.text,
+      );
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
+    }
   }
 
   @override
@@ -114,54 +129,42 @@ class _LoginViewState extends State<LoginView> {
                             ),
                           ),
                           const SizedBox(height: 18),
-                          Obx(
-                            () => SizedBox(
-                              height: 42,
-                              child: ElevatedButton(
-                                onPressed: controller.isLoading.value
-                                    ? null
-                                    : () {
-                                        if (formKey.currentState?.validate() ??
-                                            false) {
-                                          controller.submitLogin(
-                                            emailController.text,
-                                            passwordController.text,
-                                          );
-                                        }
-                                      },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: isDark
-                                      ? Colors.white
-                                      : Colors.black,
-                                  foregroundColor: isDark
-                                      ? Colors.black
-                                      : Colors.white,
-                                  disabledBackgroundColor: isDark
-                                      ? Colors.white70
-                                      : Colors.black54,
-                                  elevation: 0,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.zero,
-                                  ),
+                          SizedBox(
+                            height: 42,
+                            child: ElevatedButton(
+                              onPressed: isSubmitting ? null : _submitLogin,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? Colors.white
+                                    : Colors.black,
+                                foregroundColor: isDark
+                                    ? Colors.black
+                                    : Colors.white,
+                                disabledBackgroundColor: isDark
+                                    ? Colors.white70
+                                    : Colors.black54,
+                                elevation: 0,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
                                 ),
-                                child: controller.isLoading.value
-                                    ? SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: isDark
-                                              ? Colors.black
-                                              : Colors.white,
-                                        ),
-                                      )
-                                    : const Text(
-                                        'Masuk',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
                               ),
+                              child: isSubmitting
+                                  ? SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: isDark
+                                            ? Colors.black
+                                            : Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Masuk',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
