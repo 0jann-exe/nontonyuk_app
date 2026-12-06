@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../../core/services/auth_service.dart';
@@ -29,8 +30,10 @@ class HomeController extends GetxController {
 
   Timer? _searchTimer;
   int _searchRequestId = 0;
+  StreamSubscription<InternetStatus>? _internetStatusSubscription;
   StreamSubscription? _watchlistSubscription;
   Worker? _authWorker;
+  bool? _isOnline;
 
   List<String> get genres {
     final availableGenres =
@@ -41,6 +44,7 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _listenToInternetStatus();
     _listenToWatchlist();
     _authWorker = ever(AuthService.to.currentUser, (_) {
       _listenToWatchlist();
@@ -60,9 +64,37 @@ class HomeController extends GetxController {
   @override
   void onClose() {
     _searchTimer?.cancel();
+    _internetStatusSubscription?.cancel();
     _watchlistSubscription?.cancel();
     _authWorker?.dispose();
     super.onClose();
+  }
+
+  void _listenToInternetStatus() {
+    _internetStatusSubscription = InternetConnection().onStatusChange.listen((
+      status,
+    ) {
+      if (isClosed) return;
+
+      final isOnline = status == InternetStatus.connected;
+      final wasOnline = _isOnline;
+      _isOnline = isOnline;
+      if (wasOnline == isOnline) return;
+
+      if (!isOnline) {
+        Get.snackbar(
+          'Mode offline',
+          'Koneksi internet terputus.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else if (wasOnline == false) {
+        Get.snackbar(
+          'Kembali online',
+          'Koneksi internet sudah tersedia.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    });
   }
 
   Future<void> _listenToWatchlist() async {

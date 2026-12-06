@@ -15,10 +15,13 @@ class RegisterController extends GetxController {
 
   @override
   void onClose() {
-    nameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
+    // Let the outgoing route finish its transition before disposing field controllers.
+    Future<void>.delayed(const Duration(milliseconds: 500), () {
+      nameController.dispose();
+      emailController.dispose();
+      passwordController.dispose();
+      confirmPasswordController.dispose();
+    });
     super.onClose();
   }
 
