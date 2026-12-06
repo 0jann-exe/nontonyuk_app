@@ -4,7 +4,6 @@ import '../../../core/services/auth_service.dart';
 import '../../../routes/app_routes.dart';
 
 class LoginController extends GetxController {
-  final formKey = GlobalKey<FormState>();
   final isLoading = false.obs;
   final obscurePassword = true.obs;
 
@@ -14,15 +13,12 @@ class LoginController extends GetxController {
 
   Future<void> submitLogin(String email, String password) async {
     if (isLoading.value) return;
-    final form = formKey.currentState;
-    if (form == null || !form.validate()) return;
 
     isLoading.value = true;
-    final success = await AuthService.to.login(email.trim(), password);
-    if (isClosed) return;
-    isLoading.value = false;
+    try {
+      final success = await AuthService.to.login(email.trim(), password);
+      if (isClosed || !success) return;
 
-    if (success) {
       Get.snackbar(
         'Selamat Datang',
         'Berhasil masuk ke NontonYuk.',
@@ -37,6 +33,8 @@ class LoginController extends GetxController {
       } else {
         Get.offAllNamed(Routes.HOME);
       }
+    } finally {
+      if (!isClosed) isLoading.value = false;
     }
   }
 }

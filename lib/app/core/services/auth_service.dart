@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,16 +27,25 @@ class AuthService extends GetxService {
 
   Future<bool> login(String email, String password) async {
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
+      final credential = await _auth
+          .signInWithEmailAndPassword(email: email.trim(), password: password)
+          .timeout(const Duration(seconds: 20));
       currentUser.value = credential.user;
       return true;
     } on FirebaseAuthException catch (e) {
       Get.snackbar(
         'Gagal Masuk',
         _mapFirebaseError(e.code),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade900,
+        colorText: Colors.white,
+        margin: const EdgeInsets.all(16),
+      );
+      return false;
+    } on TimeoutException {
+      Get.snackbar(
+        'Gagal Masuk',
+        'Login memerlukan waktu terlalu lama. Periksa koneksi internet lalu coba lagi.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade900,
         colorText: Colors.white,

@@ -13,6 +13,7 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   late final LoginController controller;
+  final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -41,7 +42,7 @@ class _LoginViewState extends State<LoginView> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Form(
-                key: controller.formKey,
+                key: formKey,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,10 +120,15 @@ class _LoginViewState extends State<LoginView> {
                               child: ElevatedButton(
                                 onPressed: controller.isLoading.value
                                     ? null
-                                    : () => controller.submitLogin(
-                                        emailController.text,
-                                        passwordController.text,
-                                      ),
+                                    : () {
+                                        if (formKey.currentState?.validate() ??
+                                            false) {
+                                          controller.submitLogin(
+                                            emailController.text,
+                                            passwordController.text,
+                                          );
+                                        }
+                                      },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isDark
                                       ? Colors.white
