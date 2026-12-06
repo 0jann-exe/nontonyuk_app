@@ -4,8 +4,30 @@ import '../../../core/widgets/auth_components.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/login_controller.dart';
 
-class LoginView extends GetView<LoginController> {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
+
+  @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  late final LoginController controller;
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<LoginController>();
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +59,7 @@ class LoginView extends GetView<LoginController> {
                           Text('Email', style: authFieldLabelStyle(context)),
                           const SizedBox(height: 6),
                           TextFormField(
-                            controller: controller.emailController,
+                            controller: emailController,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             decoration: authInputDecoration(
@@ -62,7 +84,7 @@ class LoginView extends GetView<LoginController> {
                           const SizedBox(height: 6),
                           Obx(
                             () => TextFormField(
-                              controller: controller.passwordController,
+                              controller: passwordController,
                               obscureText: controller.obscurePassword.value,
                               textInputAction: TextInputAction.done,
                               decoration: authInputDecoration(
@@ -97,7 +119,10 @@ class LoginView extends GetView<LoginController> {
                               child: ElevatedButton(
                                 onPressed: controller.isLoading.value
                                     ? null
-                                    : controller.submitLogin,
+                                    : () => controller.submitLogin(
+                                        emailController.text,
+                                        passwordController.text,
+                                      ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isDark
                                       ? Colors.white

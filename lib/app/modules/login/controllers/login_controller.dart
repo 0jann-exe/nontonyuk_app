@@ -5,32 +5,21 @@ import '../../../routes/app_routes.dart';
 
 class LoginController extends GetxController {
   final formKey = GlobalKey<FormState>();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
   final isLoading = false.obs;
   final obscurePassword = true.obs;
-
-  @override
-  void onClose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.onClose();
-  }
 
   void togglePasswordVisibility() {
     obscurePassword.value = !obscurePassword.value;
   }
 
-  Future<void> submitLogin() async {
+  Future<void> submitLogin(String email, String password) async {
     if (isLoading.value) return;
     final form = formKey.currentState;
     if (form == null || !form.validate()) return;
 
     isLoading.value = true;
-    final success = await AuthService.to.login(
-      emailController.text.trim(),
-      passwordController.text,
-    );
+    final success = await AuthService.to.login(email.trim(), password);
+    if (isClosed) return;
     isLoading.value = false;
 
     if (success) {

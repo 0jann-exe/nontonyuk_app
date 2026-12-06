@@ -226,6 +226,11 @@ class HomeController extends GetxController {
         await _watchlistRepository.deleteEntry(uid, show.id);
       } else {
         await _watchlistRepository.saveShow(uid, show, note: '');
+        Get.snackbar(
+          'Watchlist',
+          'Film berhasil disimpan ke watchlist.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
     } catch (_) {
       Get.snackbar(
@@ -243,8 +248,8 @@ class HomeController extends GetxController {
       await _watchlistRepository.saveShow(uid, show, note: '');
       savedShowIds.add(show.id);
       Get.snackbar(
-        'Tersimpan',
-        'Serial tersimpan dan akan disinkronkan saat online.',
+        'Watchlist',
+        'Film berhasil disimpan ke watchlist.',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (_) {

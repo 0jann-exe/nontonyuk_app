@@ -132,8 +132,8 @@ class DetailController extends GetxController {
       await _watchlistRepository.saveShow(uid, currentShow, note: note.value);
       isSaved.value = true;
       Get.snackbar(
-        'Tersimpan',
-        'Tersimpan di perangkat dan akan disinkronkan saat online.',
+        'Watchlist',
+        'Film berhasil disimpan ke watchlist.',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (_) {
